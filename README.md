@@ -1,14 +1,23 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database done; API and frontend still to do.
+Current state: database and server setup done (Express + TypeScript, connected to PostgreSQL); API endpoints and frontend still to do.
 
 ## How to run
+
+### Database
 
 1. Have Docker Desktop open.
 2. At the project root: `docker compose up -d`
 3. The DB is available at `localhost:5433` (user `postgres`).
-4. Run `db/schema.sql` on the DB (for now manually, via pgAdmin).
+4. Run `db/schema.sql` and then `db/seed.sql` on the DB (for now manually, via pgAdmin).
+
+### Server
+
+1. `cd server` and `npm install`
+2. Copy `server/.env.example` to `server/.env` and fill in the values (host `localhost`, port `5433`, user and password from `docker-compose.yml`).
+3. `npm run dev` starts the server with `tsx watch` (restarts on save).
+4. Check it works: `http://localhost:3000/health` should return `{"status":"ok","db":"up"}`.
 
 ## References
 
@@ -30,6 +39,10 @@ Current state: database done; API and frontend still to do.
 - [Express: installing](https://expressjs.com/en/starter/installing.html)
 - [Express: Hello world](https://expressjs.com/en/starter/hello-world.html)
 - [node-postgres](https://node-postgres.com/)
+- [node-postgres: Pool](https://node-postgres.com/apis/pool)
+- [node-postgres: queries](https://node-postgres.com/features/queries)
+- [Express: error handling](https://expressjs.com/en/guide/error-handling.html)
+- [Node.js: process.env](https://nodejs.org/api/process.html#processenv)
 - [dotenv](https://www.npmjs.com/package/dotenv)
 
 ### TypeScript
