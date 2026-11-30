@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and server setup done (Express + TypeScript, connected to PostgreSQL); API endpoints and frontend still to do.
+Current state: database and server setup done (Express + TypeScript, connected to PostgreSQL); `GET /api/categories` and `POST /api/categories` done; remaining API endpoints and frontend still to do.
 
 ## How to run
 
@@ -38,9 +38,13 @@ Current state: database and server setup done (Express + TypeScript, connected t
 
 - [Express: installing](https://expressjs.com/en/starter/installing.html)
 - [Express: Hello world](https://expressjs.com/en/starter/hello-world.html)
+- [Express: routing](https://expressjs.com/en/guide/routing.html)
+- [Express: Router](https://expressjs.com/en/5x/api.html#router)
+- [Express: express.json](https://expressjs.com/en/5x/api.html#express.json)
 - [node-postgres](https://node-postgres.com/)
 - [node-postgres: Pool](https://node-postgres.com/apis/pool)
 - [node-postgres: queries](https://node-postgres.com/features/queries)
+- [PostgreSQL: error codes](https://www.postgresql.org/docs/current/errcodes-appendix.html)
 - [Express: error handling](https://expressjs.com/en/guide/error-handling.html)
 - [Node.js: process.env](https://nodejs.org/api/process.html#processenv)
 - [dotenv](https://www.npmjs.com/package/dotenv)
@@ -51,6 +55,7 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [TSConfig reference](https://www.typescriptlang.org/tsconfig/)
 - [tsx](https://tsx.is/)
 - [tsx: watch mode](https://tsx.is/watch-mode)
+- [TSConfig: rewriteRelativeImportExtensions](https://www.typescriptlang.org/tsconfig/#rewriteRelativeImportExtensions)
 
 ### npm
 
@@ -61,3 +66,13 @@ Current state: database and server setup done (Express + TypeScript, connected t
 ### Git
 
 - [Git documentation](https://git-scm.com/docs)
+
+### JavaScript
+
+- [MDN: Regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions)
+- [MDN: String.prototype.trim()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim)
+
+### HTTP
+
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods)
