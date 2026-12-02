@@ -1,8 +1,9 @@
 import express from "express";
-import { getExpenses } from "../controllers/expenseController.ts";
+import { getExpenses, createExpense } from "../controllers/expenseController.ts";
 
 const router = express.Router();
 
 router.get("/", getExpenses);
+router.post("/", createExpense);
 
 export default router;
