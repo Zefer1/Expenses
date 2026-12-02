@@ -27,6 +27,7 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [PostgreSQL documentation](https://www.postgresql.org/docs/current/)
 - [Neon PostgreSQL Tutorial](https://neon.com/postgresql/tutorial)
 - [pgAdmin documentation](https://www.pgadmin.org/docs/pgadmin4/latest/)
+- [PostgreSQÇ error codes](https://www.postgresql.org/docs/current/errcodes-appendix.html)
 
 ### Docker
 
@@ -76,6 +77,7 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [MDN: Regular expressions, quantifiers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)
 - [MDN: CSS hex-color](https://developer.mozilla.org/en-US/docs/Web/CSS/hex-color)
 - [MDN: String.prototype.trim()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim)
+- [Regex library](https://uibakery.io/regex-library)
 
 ### HTTP
 

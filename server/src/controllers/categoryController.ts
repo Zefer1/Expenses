@@ -13,7 +13,7 @@ export async function getCategories(req: Request, res: Response) {
     res.json(result.rows);
   } catch (error) {
     console.error("Data could not be loaded...", error);
-    res.status(500).json({ error: "Não foi possível carregar as categorias." });
+    res.status(500).json({ error: "Could not load categories." });
   }
 }
 
@@ -21,31 +21,31 @@ export async function createCategory(req: Request, res: Response) {
   const { name, color } = req.body;
 
   if (!name || !color) {
-    return res.status(400).json({ error: "Nome e cor são obrigatórios." });
+    return res.status(400).json({ error: "Name and color are required." });
   }
 
   if (typeof name !== "string") {
-    return res.status(400).json({ error: "O nome deve ser texto." });
+    return res.status(400).json({ error: "Name must be a string." });
   }
 
   const trimmedName = name.trim();
 
   if (!trimmedName) {
-    return res.status(400).json({ error: "Nome e cor são obrigatórios." });
+    return res.status(400).json({ error: "Name and color are required." });
   }
 
   if (trimmedName.length > NAME_MAX_LENGTH) {
     return res
       .status(400)
       .json({
-        error: `O nome deve ter no máximo ${NAME_MAX_LENGTH} caracteres.`,
+        error: `Name must be at most ${NAME_MAX_LENGTH} characters.`,
       });
   }
 
   if (typeof color !== "string" || !HEX_COLOR_REGEX.test(color)) {
     return res
       .status(400)
-      .json({ error: "A cor deve estar no formato #RRGGBB." });
+      .json({ error: "Color must be in #RRGGBB format." });
   }
 
   try {
@@ -60,11 +60,11 @@ export async function createCategory(req: Request, res: Response) {
     if (error.code === "23505") {
       return res
         .status(409)
-        .json({ error: "Já existe uma categoria com este nome." });
+        .json({ error: "A category with this name already exists." });
     }
 
     console.error("Data could not be loaded...", error);
-    res.status(500).json({ error: "Não foi possível criar a categoria." });
+    res.status(500).json({ error: "Could not create category." });
   }
 }
 
@@ -75,11 +75,18 @@ export async function deleteCategory(req: Request, res: Response) {
     const text = "DELETE from CATEGORIES where id = $1 RETURNING *";
     const values = [id];
     const result = await pool.query(text, values);
-    if (result.rowCount === 0) return res.status(404).json({ error: "Non existent id in current database." })
+    if (result.rowCount === 0) return res.status(404).json({ error: "Category not found." })
     res.status(200).json(result.rows[0])
   } catch (error: any) {
     if (error.code === '22P02') {
-      return res.status(400).json({ error: "invalid category id" });
+      return res.status(400).json({ error: "Invalid category id." });
     }
+
+    if (error.code === '23001' || error.code === '23503') {
+      return res.status(409).json({ error: "Category has expenses and cannot be deleted." });
+    }
+
+    console.error("Category could not be deleted...", error);
+    res.status(500).json({ error: "Could not delete category." });
   }
 }
