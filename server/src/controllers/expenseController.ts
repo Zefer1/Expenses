@@ -1,4 +1,3 @@
-import { error } from "node:console";
 import pool from "../db.ts";
 import type { Request, Response } from "express";
 
@@ -84,5 +83,27 @@ export async function createExpense(req: Request, res: Response) {
         }
         console.error("Data could not be loaded...", error);
         res.status(500).json({ error: "Could not create expense." });
+    }
+}
+
+export async function updateExpense(req: Request, res: Response) {
+    const { id } = req.params;
+    const { description, amount, date, category_id } = req.body;
+
+    try {
+        const currentText = 'SELECT description FROM expenses WHERE id = $1';
+        const currentResult = await pool.query(currentText, [id]);
+        if (currentResult.rowCount === 0) return res.status(404).json({ error: "Expense not found" });
+
+        const text = 'UPDATE expenses SET description = $1, amount = $2, date = $3, category_id = $4 WHERE id = $5 RETURNING *';
+        const values = [description, amount, date, category_id, id];
+        const result = await pool.query(text, values);
+        const updatedExpense = result.rows[0];
+        res.json(updatedExpense);
+
+    } catch (error: any) {
+        console.error(error.code)
+        if (error.code === '22P02') return res.status(400).json({ error: "Invalid expense id." });
+        return res.status(500).json({ error: "Invalid id expense" });
     }
 }
