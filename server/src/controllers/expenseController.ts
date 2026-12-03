@@ -81,8 +81,10 @@ export async function createExpense(req: Request, res: Response) {
 
         if (error.code === "23503") {
             return res.status(400).json({ error: "Category does not exist." });
+        } else if (error.code === '22P02') {
+            return res.status(400).json({ error: "Invalid expense id." });
         }
-        if (error.code === '22P02') return res.status(400).json({ error: "Invalid expense id." });
+
         console.error("Data could not be loaded...", error);
         res.status(500).json({ error: "Could not create expense." });
     }
@@ -154,7 +156,10 @@ export async function updateExpense(req: Request, res: Response) {
 
     } catch (error: any) {
         console.error(error.code)
-        if (error.code === '22P02') return res.status(400).json({ error: "Invalid expense id." });
-        return res.status(500).json({ error: "Invalid id expense" });
+        if (error.code === "23503") {
+            return res.status(400).json({ error: "Category does not exist." });
+        } else if (error.code === '22P02') {
+            return res.status(400).json({ error: "Invalid expense id." });
+        }
     }
 }
