@@ -163,3 +163,19 @@ export async function updateExpense(req: Request, res: Response) {
         }
     }
 }
+
+export async function deleteExpense(req: Request, res: Response) {
+    const { id } = req.params;
+
+    try {
+        const text = 'DELETE FROM expenses WHERE id = $1;'
+        const values = [id];
+        const result = await pool.query(text, values);
+        if (result.rowCount === 0) return res.status(404).json({ error: "Expense not found." })
+        res.status(200).json(result.rows[0])
+    } catch (error: any) {
+        if (error.code === '22P02') {
+            return res.status(400).json({ error: "Invalid expense id." });
+        }
+    }
+}
