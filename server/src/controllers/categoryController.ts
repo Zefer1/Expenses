@@ -80,13 +80,11 @@ export async function deleteCategory(req: Request, res: Response) {
   } catch (error: any) {
     if (error.code === '22P02') {
       return res.status(400).json({ error: "Invalid category id." });
-    }
-
-    if (error.code === '23001' || error.code === '23503') {
+    } else if (error.code === '23001' || error.code === '23503') {
       return res.status(409).json({ error: "Category has expenses and cannot be deleted." });
     }
 
-    console.error("Category could not be deleted...", error);
+    
     res.status(500).json({ error: "Could not delete category." });
   }
 }
