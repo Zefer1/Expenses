@@ -2,6 +2,7 @@ import pool from "./db.ts";
 import express, { type Express, type Request, type Response } from "express";
 import CategoriesRouter from './routes/categories.ts';
 import ExpensesRouter from './routes/expenses.ts'
+import SummaryRouter from './routes/summary.ts';
 
 const app: Express = express();
 const port = Number(process.env.PORT) || 3000;
@@ -20,6 +21,7 @@ app.use(express.json());
 
 app.use('/api/categories', CategoriesRouter);
 app.use('/api/expenses', ExpensesRouter);
+app.use('/api/summary', SummaryRouter);
 
 app.listen(port, () => {
     console.log(`Example app listening on port ${port}`);
