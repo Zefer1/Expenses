@@ -2,6 +2,7 @@ import pg from 'pg';
 import 'dotenv/config';
 
 const { Pool } = pg;
+pg.types.setTypeParser(1082, (value: string) => value);
 
 const pool = new Pool({
     port: Number(process.env.DB_PORT),
