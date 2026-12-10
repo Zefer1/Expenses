@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and server setup done (Express + TypeScript, connected to PostgreSQL); `GET /api/categories` and `POST /api/categories` done; remaining API endpoints and frontend still to do.
+Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) under construction.
 
 ## How to run
 
@@ -19,6 +19,26 @@ Current state: database and server setup done (Express + TypeScript, connected t
 3. `npm run dev` starts the server with `tsx watch` (restarts on save).
 4. Check it works: `http://localhost:3000/health` should return `{"status":"ok","db":"up"}`.
 
+### Client
+
+1. Start the database and the server first (see above).
+2. `cd client` and `npm install`
+3. `npm run dev` starts the Vite dev server at `http://localhost:5173`. In development, Vite proxies `/api` to the Express server on port 3000 (this avoids CORS in dev only).
+4. `npm run build` type-checks and builds the client.
+
+## API
+
+All endpoints are under `/api`. Errors are returned as `{ "error": "..." }`.
+
+GET: `/api/categories` - List categories
+POST: `/api/categories` - Create a category (`name`, `color`) 
+DELETE: `/api/categories/:id` - Delete a category (409 if it has expenses)  
+GET: `/api/expenses` - List expenses, ordered by date 
+POST: `/api/expenses` - Create an expense 
+PUT: `/api/expenses/:id` - Update an expense 
+DELETE: `/api/expenses/:id` - Delete an expense 
+GET: `/api/summary` - Total spent and total per category 
+
 ## References
 
 ### PostgreSQL
@@ -27,7 +47,6 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [PostgreSQL documentation](https://www.postgresql.org/docs/current/)
 - [Neon PostgreSQL Tutorial](https://neon.com/postgresql/tutorial)
 - [pgAdmin documentation](https://www.pgadmin.org/docs/pgadmin4/latest/)
-- [PostgreSQÇ error codes](https://www.postgresql.org/docs/current/errcodes-appendix.html)
 
 ### Docker
 
@@ -45,6 +64,7 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [node-postgres](https://node-postgres.com/)
 - [node-postgres: Pool](https://node-postgres.com/apis/pool)
 - [node-postgres: queries](https://node-postgres.com/features/queries)
+- [node-postgres: types](https://node-postgres.com/features/types)
 - [PostgreSQL: error codes](https://www.postgresql.org/docs/current/errcodes-appendix.html)
 - [Express: error handling](https://expressjs.com/en/guide/error-handling.html)
 - [Node.js: process.env](https://nodejs.org/api/process.html#processenv)
@@ -57,6 +77,13 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [tsx](https://tsx.is/)
 - [tsx: watch mode](https://tsx.is/watch-mode)
 - [TSConfig: rewriteRelativeImportExtensions](https://www.typescriptlang.org/tsconfig/#rewriteRelativeImportExtensions)
+
+### React and Vite
+
+- [Vite: Getting Started](https://vite.dev/guide/)
+- [Vite: server.proxy](https://vite.dev/config/server-options#server-proxy)
+- [React: Start a New React Project](https://react.dev/learn/start-a-new-react-project)
+- [React: Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects)
 
 ### npm
 
@@ -76,6 +103,7 @@ Current state: database and server setup done (Express + TypeScript, connected t
 - [MDN: Regular expressions, character classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes)
 - [MDN: Regular expressions, quantifiers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)
 - [MDN: CSS hex-color](https://developer.mozilla.org/en-US/docs/Web/CSS/hex-color)
+- [MDN: Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
 - [MDN: String.prototype.trim()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim)
 - [Regex library](https://uibakery.io/regex-library)
 
