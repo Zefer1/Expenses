@@ -1,5 +1,7 @@
+import Expenses from "./pages/Expenses";
+
 function App() {
-  return <h1>As minhas despesas</h1>
+  return <Expenses />
 }
 
 export default App
