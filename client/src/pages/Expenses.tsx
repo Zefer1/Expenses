@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Category, Expense } from "../types/types";
+import type { Category, Expense, Summary } from "../types/types";
 import { formatCurrency, formatDate } from "../utils/format";
 
 export default function Expenses() {
@@ -10,6 +10,9 @@ export default function Expenses() {
   const [categoriesError, setCategoriesError] = useState("");
   const [loadingExpenses, setLoadingExpenses] = useState(true);
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [summaryError, setSummaryError] = useState("");
+  const [loadingSummary, setLoadingSummary] = useState(true);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -33,6 +36,30 @@ export default function Expenses() {
       }
     }
     fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    async function fetchSummary() {
+      try {
+        const response = await fetch("/api/summary");
+        if (response.ok) {
+          const data = await response.json();
+          setSummary(data);
+        } else {
+          const data = await response.json();
+          console.log(data.error);
+          setSummaryError("Não foi possível carregar o resumo.");
+        }
+      } catch (error) {
+        console.log(error);
+        setSummaryError(
+          "Não foi possível ligar ao servidor. Verifica a tua ligação.",
+        );
+      } finally {
+        setLoadingSummary(false);
+      }
+    }
+    fetchSummary();
   }, []);
 
   useEffect(() => {
@@ -79,11 +106,39 @@ export default function Expenses() {
     return category ? category.name : "—";
   }
 
-  if (loadingExpenses || loadingCategories) return <p>A carregar...</p>;
+  if (loadingExpenses || loadingCategories || loadingSummary)
+    return <p>A carregar...</p>;
 
   return (
     <div>
       <h1>As minhas despesas</h1>
+
+      {summaryError && <p>{summaryError}</p>}
+
+      {summary && (
+        <div>
+          <div>
+            <p>Total gasto</p>
+            <p>{formatCurrency(summary.total)}</p>
+            <p>
+              {summary.count} {summary.count === 1 ? "despesa" : "despesas"}
+            </p>
+          </div>
+
+          {summary.byCategory.map((category) => (
+            <div key={category.id}>
+              <p>{category.name}</p>
+              <p>{formatCurrency(category.total)}</p>
+              {Number(summary.total) > 0 && (
+                <progress
+                  value={Number(category.total)}
+                  max={Number(summary.total)}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       <select
         value={categoryFilter}
