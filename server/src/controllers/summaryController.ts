@@ -7,7 +7,7 @@ export async function getSummary(req: Request, res: Response) {
   const byCategoryText = `
     SELECT c.id, c.name, c.color, COALESCE(SUM(e.amount), 0) AS total
     FROM categories c
-    INNER JOIN expenses e ON e.category_id = c.id
+    LEFT JOIN expenses e ON e.category_id = c.id
     GROUP BY c.id
     ORDER BY total DESC, c.name`;
 
