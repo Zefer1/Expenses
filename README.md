@@ -33,7 +33,7 @@ All endpoints are under `/api`. Errors are returned as `{ "error": "..." }`.
 GET: `/api/categories` - List categories
 POST: `/api/categories` - Create a category (`name`, `color`) 
 DELETE: `/api/categories/:id` - Delete a category (409 if it has expenses)  
-GET: `/api/expenses` - List expenses, ordered by date 
+GET: `/api/expenses` - List expenses, newest first. Optional filter: `?categoryId=` (positive integer, 400 otherwise) 
 POST: `/api/expenses` - Create an expense 
 PUT: `/api/expenses/:id` - Update an expense 
 DELETE: `/api/expenses/:id` - Delete an expense 
@@ -61,6 +61,7 @@ GET: `/api/summary` - Total spent and total per category
 - [Express: routing](https://expressjs.com/en/guide/routing.html)
 - [Express: Router](https://expressjs.com/en/5x/api.html#router)
 - [Express: express.json](https://expressjs.com/en/5x/api.html#express.json)
+- [Express: req.query](https://expressjs.com/en/5x/api.html#req.query)
 - [node-postgres](https://node-postgres.com/)
 - [node-postgres: Pool](https://node-postgres.com/apis/pool)
 - [node-postgres: queries](https://node-postgres.com/features/queries)
