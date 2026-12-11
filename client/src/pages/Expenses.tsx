@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Category, Expense } from "../types/types";
+import { formatCurrency, formatDate } from "../utils/format";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -112,8 +113,8 @@ export default function Expenses() {
           <li key={expense.id}>
             <span>{expense.description}</span>
             <span>{getCategoryName(expense.category_id)}</span>
-            <span>{expense.date}</span>
-            <span>{expense.amount} €</span>
+            <span>{formatDate(expense.date)}</span>
+            <span>{formatCurrency(expense.amount)}</span>
           </li>
         ))}
       </ul>
