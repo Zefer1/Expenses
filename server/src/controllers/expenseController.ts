@@ -7,10 +7,30 @@ const DATE_REGEX = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 
 export async function getExpenses(req: Request, res: Response) {
-    const text = 'SELECT * FROM expenses ORDER BY date';
+    const { categoryId } = req.query;
+
+    let text = 'SELECT * FROM expenses';
+    const values: number[] = [];
+
+    if (categoryId !== undefined && categoryId !== "") {
+        if (typeof categoryId !== "string" || !/^\d+$/.test(categoryId)) {
+            return res.status(400).json({ error: "categoryId must be a positive integer." });
+        }
+
+        const id = Number(categoryId);
+
+        if (id < 1 || id > 2147483647) {
+            return res.status(400).json({ error: "categoryId must be a number from 1 to 2147483647." });
+        }
+
+        text += ' WHERE category_id = $1';
+        values.push(id);
+    }
+
+    text += ' ORDER BY date DESC, id DESC';
 
     try {
-        const result = await pool.query(text);
+        const result = await pool.query(text, values);
         res.json(result.rows);
     } catch (error) {
         console.error("Data could not be loaded...", error);
