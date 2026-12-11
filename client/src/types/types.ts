@@ -34,12 +34,14 @@ export type CategoryTotal = {
   name: string;
   color: string;
   total: string;
+  count: number;
 };
 
 
 export type Summary = {
   /* Text, "0" when there are no expenses. */
   total: string;
+  count: number;
   byCategory: CategoryTotal[];
 };
 

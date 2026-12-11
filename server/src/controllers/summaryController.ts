@@ -2,10 +2,12 @@ import pool from "../db.ts";
 import type { Request, Response } from "express";
 
 export async function getSummary(req: Request, res: Response) {
-  const totalText = "SELECT COALESCE(SUM(amount), 0) AS total FROM expenses";
+  const totalText =
+    "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*)::int AS count FROM expenses";
 
   const byCategoryText = `
-    SELECT c.id, c.name, c.color, COALESCE(SUM(e.amount), 0) AS total
+    SELECT c.id, c.name, c.color, COALESCE(SUM(e.amount), 0) AS total,
+           COUNT(e.id)::int AS count
     FROM categories c
     LEFT JOIN expenses e ON e.category_id = c.id
     GROUP BY c.id
@@ -19,6 +21,7 @@ export async function getSummary(req: Request, res: Response) {
 
     res.json({
       total: totalResult.rows[0].total,
+      count: totalResult.rows[0].count,
       byCategory: byCategoryResult.rows,
     });
   } catch (error: any) {
