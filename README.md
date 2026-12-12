@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) under construction.
+Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) lists expenses with a category filter and a summary, and creates and edits expenses in a modal. Deleting expenses and managing categories in the client are still to do.
 
 ## How to run
 
@@ -37,7 +37,7 @@ GET: `/api/expenses` - List expenses, newest first. Optional filter: `?categoryI
 POST: `/api/expenses` - Create an expense 
 PUT: `/api/expenses/:id` - Update an expense 
 DELETE: `/api/expenses/:id` - Delete an expense 
-GET: `/api/summary` - Total spent and total per category 
+GET: `/api/summary` - Total spent, number of expenses, and total and count per category (categories without expenses included) 
 
 ## References
 
@@ -45,6 +45,7 @@ GET: `/api/summary` - Total spent and total per category
 
 - [PostgreSQL image (Docker Hub)](https://hub.docker.com/_/postgres)
 - [PostgreSQL documentation](https://www.postgresql.org/docs/current/)
+- [PostgreSQL: joins (LEFT JOIN)](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN)
 - [Neon PostgreSQL Tutorial](https://neon.com/postgresql/tutorial)
 - [pgAdmin documentation](https://www.pgadmin.org/docs/pgadmin4/latest/)
 
@@ -85,6 +86,14 @@ GET: `/api/summary` - Total spent and total per category
 - [Vite: server.proxy](https://vite.dev/config/server-options#server-proxy)
 - [React: Start a New React Project](https://react.dev/learn/start-a-new-react-project)
 - [React: Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects)
+
+### HTML and Web APIs
+
+- [MDN: dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)
+- [MDN: HTMLDialogElement.showModal()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal)
+- [MDN: input type date](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date)
+- [MDN: progress element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress)
+- [MDN: Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)
 
 ### npm
 

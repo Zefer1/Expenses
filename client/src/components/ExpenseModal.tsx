@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Category, Expense, ExpenseInput } from "../types/types";
 import { todayInput, toDateInput } from "../utils/date";
+import { isBackdropClick } from "../utils/dialog";
 import {
   DESCRIPTION_MAX_LENGTH,
   normalizeAmount,
@@ -98,14 +99,7 @@ export default function ExpenseModal({
         onClose();
       }}
       onClick={(e) => {
-        if (e.target !== e.currentTarget) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        const outside =
-          e.clientX < rect.left ||
-          e.clientX > rect.right ||
-          e.clientY < rect.top ||
-          e.clientY > rect.bottom;
-        if (outside) onClose();
+        if (isBackdropClick(e)) onClose();
       }}
     >
       <form onSubmit={handleSubmit} noValidate>
