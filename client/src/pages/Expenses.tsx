@@ -15,6 +15,8 @@ export default function Expenses() {
   const [summaryError, setSummaryError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  // The expense being edited, or null when the modal creates a new one.
+  const [expenseToEdit, setExpenseToEdit] = useState<Expense | null>(null);
   // Bumped after a change so the list and the summary are fetched again.
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -110,6 +112,17 @@ export default function Expenses() {
     };
   }, [categoryFilter, reloadKey]);
 
+  // Opens the modal to create (null) or to edit the given expense.
+  function openModal(expense: Expense | null) {
+    setExpenseToEdit(expense);
+    setShowModal(true);
+  }
+
+  function closeModal() {
+    setShowModal(false);
+    setExpenseToEdit(null);
+  }
+
   function getCategoryName(categoryId: number) {
     const category = categories.find((c) => c.id === categoryId);
     return category ? category.name : "—";
@@ -122,16 +135,17 @@ export default function Expenses() {
     <div>
       <h1>As minhas despesas</h1>
 
-      <button type="button" onClick={() => setShowModal(true)}>
+      <button type="button" onClick={() => openModal(null)}>
         + Nova despesa
       </button>
 
       {showModal && (
         <ExpenseModal
+          expense={expenseToEdit ?? undefined}
           categories={categories}
-          onClose={() => setShowModal(false)}
+          onClose={closeModal}
           onSaved={() => {
-            setShowModal(false);
+            closeModal();
             setReloadKey((key) => key + 1);
           }}
         />
@@ -194,6 +208,13 @@ export default function Expenses() {
             <span>{getCategoryName(expense.category_id)}</span>
             <span>{formatDate(expense.date)}</span>
             <span>{formatCurrency(expense.amount)}</span>
+            <button
+              type="button"
+              aria-label={`Editar ${expense.description}`}
+              onClick={() => openModal(expense)}
+            >
+              Editar
+            </button>
           </li>
         ))}
       </ul>
