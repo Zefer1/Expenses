@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Category, Expense, Summary } from "../types/types";
 import { formatCurrency, formatDate } from "../utils/format";
 import ExpenseModal from "../components/ExpenseModal";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -15,9 +16,10 @@ export default function Expenses() {
   const [summaryError, setSummaryError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  // The expense being edited, or null when the modal creates a new one.
   const [expenseToEdit, setExpenseToEdit] = useState<Expense | null>(null);
-  // Bumped after a change so the list and the summary are fetched again.
+  const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -122,6 +124,39 @@ export default function Expenses() {
     setExpenseToEdit(null);
   }
 
+  function closeDeleteDialog() {
+    setExpenseToDelete(null);
+    setDeleteError("");
+  }
+
+  async function handleDelete() {
+    if (!expenseToDelete || deleting) return;
+
+    const url = `/api/expenses/${expenseToDelete.id}`;
+
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      const response = await fetch(url, { method: "DELETE" });
+      if (response.ok) {
+        closeDeleteDialog();
+        setReloadKey((key) => key + 1);
+      } else {
+        const data = await response.json();
+        console.log(data.error); 
+        setDeleteError("Não foi possível apagar a despesa.");
+      }
+    } catch (error) {
+      console.log(error);
+      setDeleteError(
+        "Não foi possível ligar ao servidor. Verifica a tua ligação.",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function getCategoryName(categoryId: number) {
     const category = categories.find((c) => c.id === categoryId);
     return category ? category.name : "—";
@@ -147,6 +182,18 @@ export default function Expenses() {
             closeModal();
             setReloadKey((key) => key + 1);
           }}
+        />
+      )}
+
+      {expenseToDelete && (
+        <ConfirmDialog
+          title="Apagar despesa?"
+          message={`“${expenseToDelete.description}” · ${formatCurrency(expenseToDelete.amount)}. Esta ação não pode ser desfeita.`}
+          confirmLabel="Apagar"
+          onConfirm={handleDelete}
+          onCancel={closeDeleteDialog}
+          loading={deleting}
+          error={deleteError}
         />
       )}
 
@@ -213,6 +260,13 @@ export default function Expenses() {
               onClick={() => openModal(expense)}
             >
               Editar
+            </button>
+            <button
+              type="button"
+              aria-label={`Apagar ${expense.description}`}
+              onClick={() => setExpenseToDelete(expense)}
+            >
+              Apagar
             </button>
           </li>
         ))}
