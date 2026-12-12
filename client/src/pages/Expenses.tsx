@@ -112,7 +112,6 @@ export default function Expenses() {
     };
   }, [categoryFilter, reloadKey]);
 
-  // Opens the modal to create (null) or to edit the given expense.
   function openModal(expense: Expense | null) {
     setExpenseToEdit(expense);
     setShowModal(true);
