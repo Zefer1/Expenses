@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Category, Expense, Summary } from "../types/types";
 import { formatCurrency, formatDate } from "../utils/format";
+import ExpenseModal from "../components/ExpenseModal";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -13,11 +14,16 @@ export default function Expenses() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  // Bumped after a change so the list and the summary are fetched again.
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function fetchCategories() {
+      const url = "/api/categories";
+
       try {
-        const response = await fetch("/api/categories");
+        const response = await fetch(url);
         if (response.ok) {
           const data = await response.json();
           setCategories(data);
@@ -40,11 +46,14 @@ export default function Expenses() {
 
   useEffect(() => {
     async function fetchSummary() {
+      const url = "/api/summary";
+
       try {
-        const response = await fetch("/api/summary");
+        const response = await fetch(url);
         if (response.ok) {
           const data = await response.json();
           setSummary(data);
+          setSummaryError("");
         } else {
           const data = await response.json();
           console.log(data.error);
@@ -60,7 +69,7 @@ export default function Expenses() {
       }
     }
     fetchSummary();
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     let ignore = false;
@@ -99,7 +108,7 @@ export default function Expenses() {
     return () => {
       ignore = true;
     };
-  }, [categoryFilter]);
+  }, [categoryFilter, reloadKey]);
 
   function getCategoryName(categoryId: number) {
     const category = categories.find((c) => c.id === categoryId);
@@ -112,6 +121,21 @@ export default function Expenses() {
   return (
     <div>
       <h1>As minhas despesas</h1>
+
+      <button type="button" onClick={() => setShowModal(true)}>
+        + Nova despesa
+      </button>
+
+      {showModal && (
+        <ExpenseModal
+          categories={categories}
+          onClose={() => setShowModal(false)}
+          onSaved={() => {
+            setShowModal(false);
+            setReloadKey((key) => key + 1);
+          }}
+        />
+      )}
 
       {summaryError && <p>{summaryError}</p>}
 
