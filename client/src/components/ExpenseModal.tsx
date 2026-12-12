@@ -79,7 +79,7 @@ export default function ExpenseModal({
         onSaved();
       } else {
         const data = await response.json();
-        console.log(data.error); // English message from the server, for developers
+        console.log(data.error); 
         setSubmitError("Não foi possível guardar a despesa.");
       }
     } catch (error) {
@@ -101,8 +101,6 @@ export default function ExpenseModal({
         onClose();
       }}
       onClick={(e) => {
-        // Only a click on the backdrop has the dialog itself as target
-        // and coordinates outside of its box.
         if (e.target !== e.currentTarget) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const outside =
