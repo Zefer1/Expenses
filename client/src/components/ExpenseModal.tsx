@@ -1,81 +1,48 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { Category, ExpenseInput } from "../types/types";
-import { todayInput } from "../utils/date";
+import type { Category, Expense, ExpenseInput } from "../types/types";
+import { todayInput, toDateInput } from "../utils/date";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  normalizeAmount,
+  validateExpense,
+} from "../utils/validateExpense";
+import type { ExpenseErrors, ExpenseField } from "../utils/validateExpense";
 
 type ExpenseModalProps = {
+  expense?: Expense;
   categories: Category[];
   onClose: () => void;
   onSaved: () => void;
 };
 
-type Field = "description" | "amount" | "date" | "categoryId";
-type Errors = Partial<Record<Field, string>>;
-
-const DESCRIPTION_MAX_LENGTH = 50;
-
-const AMOUNT_REGEX = /^\d{1,8}(\.\d{1,2})?$/;
-const DATE_REGEX = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-
-// "12,5" -> "12.5" (the user may type a comma)
-function normalizeAmount(amount: string) {
-  return amount.trim().replace(",", ".");
-}
-
-function validate(
-  description: string,
-  amount: string,
-  date: string,
-  categoryId: string,
-): Errors {
-  const errors: Errors = {};
-
-  const trimmedDescription = description.trim();
-  if (!trimmedDescription) {
-    errors.description = "A descrição é obrigatória.";
-  } else if (trimmedDescription.length > DESCRIPTION_MAX_LENGTH) {
-    errors.description = `A descrição pode ter no máximo ${DESCRIPTION_MAX_LENGTH} caracteres.`;
-  }
-
-  const normalizedAmount = normalizeAmount(amount);
-  if (!AMOUNT_REGEX.test(normalizedAmount) || Number(normalizedAmount) <= 0) {
-    errors.amount = "O valor tem de ser maior que 0.";
-  }
-
-  if (!DATE_REGEX.test(date)) {
-    errors.date = "Data inválida.";
-  }
-
-  if (!categoryId) {
-    errors.categoryId = "Escolhe uma categoria.";
-  }
-
-  return errors;
-}
-
 export default function ExpenseModal({
+  expense,
   categories,
   onClose,
   onSaved,
 }: ExpenseModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(todayInput());
-  const [categoryId, setCategoryId] = useState("");
-  const [errors, setErrors] = useState<Errors>({});
+  const [description, setDescription] = useState(expense?.description ?? "");
+  const [amount, setAmount] = useState(expense?.amount.replace(".", ",") ?? "");
+  const [date, setDate] = useState(
+    expense ? toDateInput(expense.date) : todayInput(),
+  );
+  const [categoryId, setCategoryId] = useState(
+    expense ? String(expense.category_id) : "",
+  );
+  const [errors, setErrors] = useState<ExpenseErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // showModal() gives us Esc, focus trapping and an inert background for free.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  function validateField(field: Field) {
-    const allErrors = validate(description, amount, date, categoryId);
+  function validateField(field: ExpenseField) {
+    const allErrors = validateExpense(description, amount, date, categoryId);
     setErrors((previous) => ({ ...previous, [field]: allErrors[field] }));
   }
 
@@ -83,31 +50,33 @@ export default function ExpenseModal({
     e.preventDefault();
     if (saving) return;
 
-    const newErrors = validate(description, amount, date, categoryId);
+    const newErrors = validateExpense(description, amount, date, categoryId);
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    const expense: ExpenseInput = {
+    const expenseInput: ExpenseInput = {
       description: description.trim(),
       amount: normalizeAmount(amount),
       date,
       category_id: Number(categoryId),
     };
 
+    const url = expense ? `/api/expenses/${expense.id}` : "/api/expenses";
+
     setSaving(true);
     setSubmitError("");
 
     try {
-      const response = await fetch("/api/expenses", {
-        method: "POST",
+      const response = await fetch(url, {
+        method: expense ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(expense),
+        body: JSON.stringify(expenseInput),
       });
       if (response.ok) {
         onSaved();
       } else {
         const data = await response.json();
-        console.log(data.error); // English message from the server, for developers
+        console.log(data.error); 
         setSubmitError("Não foi possível guardar a despesa.");
       }
     } catch (error) {
@@ -129,8 +98,6 @@ export default function ExpenseModal({
         onClose();
       }}
       onClick={(e) => {
-        // Only a click on the backdrop has the dialog itself as target
-        // and coordinates outside of its box.
         if (e.target !== e.currentTarget) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const outside =
@@ -142,7 +109,9 @@ export default function ExpenseModal({
       }}
     >
       <form onSubmit={handleSubmit} noValidate>
-        <h2 id="expense-modal-title">Nova despesa</h2>
+        <h2 id="expense-modal-title">
+          {expense ? "Editar despesa" : "Nova despesa"}
+        </h2>
 
         <div>
           <label htmlFor="expense-description">Descrição</label>
