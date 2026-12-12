@@ -10,7 +10,6 @@ import {
 import type { ExpenseErrors, ExpenseField } from "../utils/validateExpense";
 
 type ExpenseModalProps = {
-  // When given, the modal edits this expense; otherwise it creates a new one.
   expense?: Expense;
   categories: Category[];
   onClose: () => void;
@@ -26,7 +25,6 @@ export default function ExpenseModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const [description, setDescription] = useState(expense?.description ?? "");
-  // "850.00" -> "850,00", the way the user types it in pt-PT
   const [amount, setAmount] = useState(expense?.amount.replace(".", ",") ?? "");
   const [date, setDate] = useState(
     expense ? toDateInput(expense.date) : todayInput(),
@@ -38,7 +36,6 @@ export default function ExpenseModal({
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // showModal() gives us Esc, focus trapping and an inert background for free.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
