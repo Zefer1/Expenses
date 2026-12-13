@@ -12,6 +12,8 @@ export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [expensesError, setExpensesError] = useState("");
   const [categoriesError, setCategoriesError] = useState("");
   const [loadingExpenses, setLoadingExpenses] = useState(true);
@@ -89,13 +91,21 @@ export default function Expenses() {
     fetchSummary();
   }, [reloadKey]);
 
+  // Wait until the user stops typing before asking the server.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   useEffect(() => {
     let ignore = false;
 
     async function fetchExpenses() {
-      const url = categoryFilter
-        ? `/api/expenses?categoryId=${categoryFilter}`
-        : "/api/expenses";
+      const params = new URLSearchParams();
+      if (categoryFilter) params.set("categoryId", categoryFilter);
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      const query = params.toString();
+      const url = query ? `/api/expenses?${query}` : "/api/expenses";
 
       try {
         const response = await fetch(url);
@@ -126,7 +136,7 @@ export default function Expenses() {
     return () => {
       ignore = true;
     };
-  }, [categoryFilter, reloadKey]);
+  }, [categoryFilter, debouncedSearch, reloadKey]);
 
   function openModal(expense: Expense | null) {
     setExpenseToEdit(expense);
@@ -340,10 +350,20 @@ export default function Expenses() {
         ))}
       </select>
 
+      <label htmlFor="expense-search">Pesquisar</label>
+      <input
+        id="expense-search"
+        type="search"
+        placeholder="Pesquisar descrição…"
+        maxLength={50}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
       {expenses.length === 0 && !expensesError && (
         <div>
-          {categoryFilter ? (
-            <p>Sem despesas nesta categoria.</p>
+          {categoryFilter || debouncedSearch ? (
+            <p>Sem despesas para estes filtros.</p>
           ) : (
             <>
               <p>Ainda não tens despesas.</p>

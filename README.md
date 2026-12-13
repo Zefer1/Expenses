@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) can list, filter, create, edit and delete expenses, show the summary, and create and delete categories. Loading/error/empty polish, search and styling are still to do (see Status).
+Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) can list, filter, create, edit and delete expenses, show the summary, and create and delete categories. It also has loading, error, empty and success states, and a search by description. Styling is still to do (see Status).
 
 ## How to run
 
@@ -32,11 +32,12 @@ Current state: database and API done (categories, expenses and summary, Express 
 
 - Database: `schema.sql` (categories 1:N expenses, `NUMERIC(10,2)` for money, foreign key with `ON DELETE RESTRICT`) and `seed.sql`.
 - API: all endpoints below, with validation, parameterised queries and `{ "error": "..." }` responses (400, 404, 409).
-- Expenses: list (newest first), filter by category, create, edit (same modal) and delete with a confirmation dialog.
+- Expenses: list (newest first), filter by category, search by description, create, edit (same modal) and delete with a confirmation dialog.
 - Categories: list, create and delete; a category with expenses is refused with a clear message (409).
 - Summary: total, number of expenses, and total and count per category, calculated in SQL (`GROUP BY`).
 - Validation on the client (on blur and on submit, message under each field) and on the API.
 - pt-PT formats: `12,50 €` and `dd/mm/aaaa`.
+- States: skeleton while loading, error banner with "Tentar novamente", empty state with "Adicionar a primeira", and a toast after saving or deleting.
 
 ## Decisions
 
@@ -46,6 +47,7 @@ Current state: database and API done (categories, expenses and summary, Express 
 - **Deleting categories:** the foreign key uses `ON DELETE RESTRICT`, so the database itself refuses it and the API turns that into a 409.
 - **Errors:** the API answers in English; the client shows its own pt-PT messages and only logs the API message to the console.
 - **Client structure:** `fetch` lives in the pages and components (no separate data layer), validation lives in `utils/`, and modals use the native `<dialog>` element (Esc, focus trap and inert background come from the browser).
+- **Extra: search by description:** chosen because it is cheap, the wireframe already has the field, and it keeps the filtering in SQL (`ILIKE`, parameterised) instead of in the client. The `%`, `_` and `\` typed by the user are escaped so they match themselves, and the client waits 300 ms after the last key before asking the server.
 - **Dev proxy:** Vite proxies `/api` to the server, so the client uses relative URLs and there is no CORS setup.
 
 ## Open questions
@@ -60,7 +62,7 @@ All endpoints are under `/api`. Errors are returned as `{ "error": "..." }`.
 GET: `/api/categories` - List categories
 POST: `/api/categories` - Create a category (`name`, `color`) 
 DELETE: `/api/categories/:id` - Delete a category (409 if it has expenses)  
-GET: `/api/expenses` - List expenses, newest first. Optional filter: `?categoryId=` (positive integer, 400 otherwise) 
+GET: `/api/expenses` - List expenses, newest first. Optional filters, combinable: `?categoryId=` (positive integer) and `?search=` (text in the description, case-insensitive, at most 50 characters); 400 otherwise 
 POST: `/api/expenses` - Create an expense 
 PUT: `/api/expenses/:id` - Update an expense 
 DELETE: `/api/expenses/:id` - Delete an expense 
