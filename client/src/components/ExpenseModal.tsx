@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Category, Expense, ExpenseInput } from "../types/types";
+import { useModalDialog } from "../hooks/useModalDialog";
 import { todayInput, toDateInput } from "../utils/date";
 import { isBackdropClick } from "../utils/dialog";
 import {
@@ -23,7 +24,7 @@ export default function ExpenseModal({
   onClose,
   onSaved,
 }: ExpenseModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog();
 
   const [description, setDescription] = useState(expense?.description ?? "");
   const [amount, setAmount] = useState(expense?.amount.replace(".", ",") ?? "");
@@ -37,11 +38,6 @@ export default function ExpenseModal({
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
-
   function validateField(field: ExpenseField) {
     const allErrors = validateExpense(description, amount, date, categoryId);
     setErrors((previous) => ({ ...previous, [field]: allErrors[field] }));
@@ -53,7 +49,17 @@ export default function ExpenseModal({
 
     const newErrors = validateExpense(description, amount, date, categoryId);
     setErrors(newErrors);
-    if (Object.keys(newErrors).length > 0) return;
+    if (Object.keys(newErrors).length > 0) {
+      const firstInvalid = newErrors.description
+        ? "expense-description"
+        : newErrors.amount
+          ? "expense-amount"
+          : newErrors.date
+            ? "expense-date"
+            : "expense-category";
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
     const expenseInput: ExpenseInput = {
       description: description.trim(),
@@ -112,6 +118,7 @@ export default function ExpenseModal({
           <input
             id="expense-description"
             type="text"
+            required
             placeholder="Ex.: Supermercado"
             maxLength={DESCRIPTION_MAX_LENGTH}
             value={description}
@@ -128,6 +135,7 @@ export default function ExpenseModal({
           <input
             id="expense-amount"
             type="text"
+            required
             inputMode="decimal"
             placeholder="0,00"
             value={amount}
@@ -144,6 +152,7 @@ export default function ExpenseModal({
           <input
             id="expense-date"
             type="date"
+            required
             value={date}
             onChange={(e) => setDate(e.target.value)}
             onBlur={() => validateField("date")}
@@ -157,6 +166,7 @@ export default function ExpenseModal({
           <label htmlFor="expense-category">Categoria</label>
           <select
             id="expense-category"
+            required
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
             onBlur={() => validateField("categoryId")}

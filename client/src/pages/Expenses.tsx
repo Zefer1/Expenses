@@ -245,7 +245,7 @@ export default function Expenses() {
   const loadError = expensesError || categoriesError || summaryError;
 
   return (
-    <div>
+    <main>
       {loadError && (
         <ErrorBanner
           message={loadError}
@@ -253,15 +253,17 @@ export default function Expenses() {
         />
       )}
 
-      <h1>As minhas despesas</h1>
+      <header>
+        <h1>As minhas despesas</h1>
 
-      <button type="button" onClick={() => openModal(null)}>
-        + Nova despesa
-      </button>
+        <button type="button" onClick={() => openModal(null)}>
+          <span aria-hidden="true">+</span> Nova despesa
+        </button>
 
-      <button type="button" onClick={() => setShowCategories(true)}>
-        Categorias
-      </button>
+        <button type="button" onClick={() => setShowCategories(true)}>
+          Categorias
+        </button>
+      </header>
 
       {showCategories && (
         <CategoriesModal
@@ -314,7 +316,7 @@ export default function Expenses() {
       )}
 
       {summary && (
-        <div>
+        <section aria-label="Resumo">
           <div>
             <p>Total gasto</p>
             <p>{formatCurrency(summary.total)}</p>
@@ -329,79 +331,93 @@ export default function Expenses() {
               <p>{formatCurrency(category.total)}</p>
               {Number(summary.total) > 0 && (
                 <progress
+                  aria-label={`Peso de ${category.name} no total`}
                   value={Number(category.total)}
                   max={Number(summary.total)}
                 />
               )}
             </div>
           ))}
-        </div>
+        </section>
       )}
 
-      <select
-        value={categoryFilter}
-        onChange={(e) => setCategoryFilter(e.target.value)}
-      >
-        <option value="">Todas as categorias</option>
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        ))}
-      </select>
+      <section aria-label="Filtros">
+        <label htmlFor="expense-category-filter">Categoria</label>
+        <select
+          id="expense-category-filter"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+        >
+          <option value="">Todas as categorias</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
 
-      <label htmlFor="expense-search">Pesquisar</label>
-      <input
-        id="expense-search"
-        type="search"
-        placeholder="Pesquisar descrição…"
-        maxLength={50}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+        <label htmlFor="expense-search">Pesquisar</label>
+        <input
+          id="expense-search"
+          type="search"
+          placeholder="Pesquisar descrição…"
+          maxLength={50}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </section>
 
-      {expenses.length === 0 && !expensesError && (
-        <div>
-          {categoryFilter || debouncedSearch ? (
-            <p>Sem despesas para estes filtros.</p>
-          ) : (
-            <>
-              <p>Ainda não tens despesas.</p>
-              <p>
-                Regista a primeira para começares a ver o resumo por categoria.
-              </p>
-              <button type="button" onClick={() => openModal(null)}>
-                Adicionar a primeira
+      <section aria-label="Despesas">
+        {expenses.length === 0 && !expensesError && (
+          <div>
+            {categoryFilter || debouncedSearch ? (
+              <p>Sem despesas para estes filtros.</p>
+            ) : (
+              <>
+                <p>Ainda não tens despesas.</p>
+                <p>
+                  Regista a primeira para começares a ver o resumo por categoria.
+                </p>
+                <button type="button" onClick={() => openModal(null)}>
+                  Adicionar a primeira
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        <ul>
+          {expenses.map((expense) => (
+            <li key={expense.id}>
+              <span>{expense.description}</span>
+              <span>{getCategoryName(expense.category_id)}</span>
+              <time dateTime={expense.date}>{formatDate(expense.date)}</time>
+              <span>{formatCurrency(expense.amount)}</span>
+              <button
+                type="button"
+                aria-label={`Editar ${expense.description}`}
+                onClick={() => openModal(expense)}
+              >
+                Editar
               </button>
-            </>
-          )}
-        </div>
-      )}
+              <button
+                type="button"
+                aria-label={`Apagar ${expense.description}`}
+                onClick={() => setExpenseToDelete(expense)}
+              >
+                Apagar
+              </button>
+            </li>
+          ))}
+        </ul>
 
-      <ul>
-        {expenses.map((expense) => (
-          <li key={expense.id}>
-            <span>{expense.description}</span>
-            <span>{getCategoryName(expense.category_id)}</span>
-            <span>{formatDate(expense.date)}</span>
-            <span>{formatCurrency(expense.amount)}</span>
-            <button
-              type="button"
-              aria-label={`Editar ${expense.description}`}
-              onClick={() => openModal(expense)}
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              aria-label={`Apagar ${expense.description}`}
-              onClick={() => setExpenseToDelete(expense)}
-            >
-              Apagar
-            </button>
-          </li>
-        ))}
-      </ul>
+        {summary && (
+          <p role="status">
+            A mostrar {expenses.length} de {summary.count}{" "}
+            {summary.count === 1 ? "despesa" : "despesas"}
+          </p>
+        )}
+      </section>
 
       <div role="status">
         {toast && (
@@ -412,6 +428,6 @@ export default function Expenses() {
           />
         )}
       </div>
-    </div>
+    </main>
   );
 }
