@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Category, NewCategory, Summary } from "../types/types";
+import { useModalDialog } from "../hooks/useModalDialog";
 import { isBackdropClick } from "../utils/dialog";
 import { NAME_MAX_LENGTH, validateCategory } from "../utils/validateCategory";
 import type { CategoryErrors, CategoryField } from "../utils/validateCategory";
@@ -22,18 +23,13 @@ export default function CategoriesModal({
   onChanged,
   onDelete,
 }: CategoriesModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog();
 
   const [name, setName] = useState("");
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [errors, setErrors] = useState<CategoryErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
 
   function getExpenseCount(categoryId: number) {
     return summary?.byCategory.find((c) => c.id === categoryId)?.count;
@@ -50,7 +46,11 @@ export default function CategoriesModal({
 
     const newErrors = validateCategory(name, color);
     setErrors(newErrors);
-    if (Object.keys(newErrors).length > 0) return;
+    if (Object.keys(newErrors).length > 0) {
+      const firstInvalid = newErrors.name ? "category-name" : "category-color";
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
     const category: NewCategory = { name: name.trim(), color };
     const url = "/api/categories";
@@ -134,6 +134,7 @@ export default function CategoriesModal({
           <input
             id="category-name"
             type="text"
+            required
             placeholder="Ex.: Alimentação"
             maxLength={NAME_MAX_LENGTH}
             value={name}

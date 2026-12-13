@@ -3,13 +3,13 @@ export default function PageSkeleton() {
     <div aria-busy="true">
       <p>A carregar...</p>
 
-      <div>
+      <div aria-hidden="true">
         <div className="skeleton-card" />
         <div className="skeleton-card" />
         <div className="skeleton-card" />
       </div>
 
-      <div>
+      <div aria-hidden="true">
         <div className="skeleton-row" />
         <div className="skeleton-row" />
         <div className="skeleton-row" />

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useModalDialog } from "../hooks/useModalDialog";
 import { isBackdropClick } from "../utils/dialog";
 
 type ConfirmDialogProps = {
@@ -20,13 +20,7 @@ export default function ConfirmDialog({
   loading = false,
   error = "",
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // showModal() gives us Esc, focus trapping and an inert background for free.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  const dialogRef = useModalDialog();
 
   return (
     <dialog
