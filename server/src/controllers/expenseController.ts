@@ -6,11 +6,17 @@ const AMOUNT_REGEX = /^(?!0+(?:\.0{1,2})?$)\d{1,8}(?:\.\d{1,2})?$/;
 const DATE_REGEX = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 
+// Makes %, _ and \ match themselves inside LIKE/ILIKE (e.g. "50%" -> "50\%").
+function escapeLike(value: string) {
+    return value.replace(/[\\%_]/g, "\\$&");
+}
+
 export async function getExpenses(req: Request, res: Response) {
-    const { categoryId } = req.query;
+    const { categoryId, search } = req.query;
 
     let text = 'SELECT * FROM expenses';
-    const values: number[] = [];
+    const conditions: string[] = [];
+    const values: (number | string)[] = [];
 
     if (categoryId !== undefined && categoryId !== "") {
         if (typeof categoryId !== "string" || !/^\d+$/.test(categoryId)) {
@@ -23,8 +29,25 @@ export async function getExpenses(req: Request, res: Response) {
             return res.status(400).json({ error: "categoryId must be a number from 1 to 2147483647." });
         }
 
-        text += ' WHERE category_id = $1';
         values.push(id);
+        conditions.push(`category_id = $${values.length}`);
+    }
+
+    if (search !== undefined) {
+        if (typeof search !== "string" || search.trim().length > DESCRIPTION_MAX_LENGTH) {
+            return res.status(400).json({ error: `search must be a string of at most ${DESCRIPTION_MAX_LENGTH} characters.` });
+        }
+
+        const trimmedSearch = search.trim();
+
+        if (trimmedSearch !== "") {
+            values.push(`%${escapeLike(trimmedSearch)}%`);
+            conditions.push(`description ILIKE $${values.length}`);
+        }
+    }
+
+    if (conditions.length > 0) {
+        text += ' WHERE ' + conditions.join(' AND ');
     }
 
     text += ' ORDER BY date DESC, id DESC';
