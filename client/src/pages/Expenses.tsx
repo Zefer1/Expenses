@@ -3,6 +3,7 @@ import type { Category, Expense, Summary } from "../types/types";
 import { formatCurrency, formatDate } from "../utils/format";
 import ExpenseModal from "../components/ExpenseModal";
 import ConfirmDialog from "../components/ConfirmDialog";
+import CategoriesModal from "../components/CategoriesModal";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -20,6 +21,12 @@ export default function Expenses() {
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [showCategories, setShowCategories] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(
+    null,
+  );
+  const [deletingCategory, setDeletingCategory] = useState(false);
+  const [deleteCategoryError, setDeleteCategoryError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -46,7 +53,7 @@ export default function Expenses() {
       }
     }
     fetchCategories();
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     async function fetchSummary() {
@@ -144,7 +151,7 @@ export default function Expenses() {
         setReloadKey((key) => key + 1);
       } else {
         const data = await response.json();
-        console.log(data.error); 
+        console.log(data.error);
         setDeleteError("Não foi possível apagar a despesa.");
       }
     } catch (error) {
@@ -154,6 +161,52 @@ export default function Expenses() {
       );
     } finally {
       setDeleting(false);
+    }
+  }
+
+  function closeDeleteCategoryDialog() {
+    setCategoryToDelete(null);
+    setDeleteCategoryError("");
+  }
+
+  async function handleDeleteCategory() {
+    if (!categoryToDelete || deletingCategory) return;
+
+    const url = `/api/categories/${categoryToDelete.id}`;
+
+    setDeletingCategory(true);
+    setDeleteCategoryError("");
+
+    try {
+      const response = await fetch(url, { method: "DELETE" });
+      if (response.ok) {
+        // The filter would point to a category that no longer exists....
+        if (categoryFilter === String(categoryToDelete.id)) {
+          setCategoryFilter("");
+        }
+        closeDeleteCategoryDialog();
+        setReloadKey((key) => key + 1);
+      } else if (response.status === 409) {
+        const count = summary?.byCategory.find(
+          (c) => c.id === categoryToDelete.id,
+        )?.count;
+        setDeleteCategoryError(
+          count === undefined
+            ? `“${categoryToDelete.name}” tem despesas associadas. Muda-as de categoria antes de a apagar.`
+            : `“${categoryToDelete.name}” tem ${count} ${count === 1 ? "despesa associada" : "despesas associadas"}. Muda-${count === 1 ? "a" : "as"} de categoria antes de a apagar.`,
+        );
+      } else {
+        const data = await response.json();
+        console.log(data.error);
+        setDeleteCategoryError("Não foi possível apagar a categoria.");
+      }
+    } catch (error) {
+      console.log(error);
+      setDeleteCategoryError(
+        "Não foi possível ligar ao servidor. Verifica a tua ligação.",
+      );
+    } finally {
+      setDeletingCategory(false);
     }
   }
 
@@ -172,6 +225,32 @@ export default function Expenses() {
       <button type="button" onClick={() => openModal(null)}>
         + Nova despesa
       </button>
+
+      <button type="button" onClick={() => setShowCategories(true)}>
+        Categorias
+      </button>
+
+      {showCategories && (
+        <CategoriesModal
+          categories={categories}
+          summary={summary}
+          onClose={() => setShowCategories(false)}
+          onChanged={() => setReloadKey((key) => key + 1)}
+          onDelete={setCategoryToDelete}
+        />
+      )}
+
+      {categoryToDelete && (
+        <ConfirmDialog
+          title="Apagar categoria?"
+          message={`“${categoryToDelete.name}”. Esta ação não pode ser desfeita.`}
+          confirmLabel="Apagar"
+          onConfirm={handleDeleteCategory}
+          onCancel={closeDeleteCategoryDialog}
+          loading={deletingCategory}
+          error={deleteCategoryError}
+        />
+      )}
 
       {showModal && (
         <ExpenseModal
