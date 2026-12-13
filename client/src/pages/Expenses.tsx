@@ -4,6 +4,9 @@ import { formatCurrency, formatDate } from "../utils/format";
 import ExpenseModal from "../components/ExpenseModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import CategoriesModal from "../components/CategoriesModal";
+import PageSkeleton from "../components/PageSkeleton";
+import ErrorBanner from "../components/ErrorBanner";
+import Toast from "../components/Toast";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -27,6 +30,9 @@ export default function Expenses() {
   );
   const [deletingCategory, setDeletingCategory] = useState(false);
   const [deleteCategoryError, setDeleteCategoryError] = useState("");
+  const [toast, setToast] = useState<{ message: string; id: number } | null>(
+    null,
+  );
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -38,6 +44,7 @@ export default function Expenses() {
         if (response.ok) {
           const data = await response.json();
           setCategories(data);
+          setCategoriesError("");
         } else {
           const data = await response.json();
           console.log(data.error);
@@ -131,6 +138,11 @@ export default function Expenses() {
     setExpenseToEdit(null);
   }
 
+  // A new id restarts the 3 s timer even if the message is the same.
+  function showToast(message: string) {
+    setToast({ message, id: Date.now() });
+  }
+
   function closeDeleteDialog() {
     setExpenseToDelete(null);
     setDeleteError("");
@@ -148,6 +160,7 @@ export default function Expenses() {
       const response = await fetch(url, { method: "DELETE" });
       if (response.ok) {
         closeDeleteDialog();
+        showToast("Despesa apagada");
         setReloadKey((key) => key + 1);
       } else {
         const data = await response.json();
@@ -185,6 +198,7 @@ export default function Expenses() {
           setCategoryFilter("");
         }
         closeDeleteCategoryDialog();
+        showToast("Categoria apagada");
         setReloadKey((key) => key + 1);
       } else if (response.status === 409) {
         const count = summary?.byCategory.find(
@@ -216,10 +230,19 @@ export default function Expenses() {
   }
 
   if (loadingExpenses || loadingCategories || loadingSummary)
-    return <p>A carregar...</p>;
+    return <PageSkeleton />;
+
+  const loadError = expensesError || categoriesError || summaryError;
 
   return (
     <div>
+      {loadError && (
+        <ErrorBanner
+          message={loadError}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+      )}
+
       <h1>As minhas despesas</h1>
 
       <button type="button" onClick={() => openModal(null)}>
@@ -235,7 +258,10 @@ export default function Expenses() {
           categories={categories}
           summary={summary}
           onClose={() => setShowCategories(false)}
-          onChanged={() => setReloadKey((key) => key + 1)}
+          onChanged={() => {
+            showToast("Categoria criada");
+            setReloadKey((key) => key + 1);
+          }}
           onDelete={setCategoryToDelete}
         />
       )}
@@ -259,6 +285,7 @@ export default function Expenses() {
           onClose={closeModal}
           onSaved={() => {
             closeModal();
+            showToast("Despesa guardada");
             setReloadKey((key) => key + 1);
           }}
         />
@@ -275,8 +302,6 @@ export default function Expenses() {
           error={deleteError}
         />
       )}
-
-      {summaryError && <p>{summaryError}</p>}
 
       {summary && (
         <div>
@@ -315,15 +340,22 @@ export default function Expenses() {
         ))}
       </select>
 
-      {categoriesError && <p>{categoriesError}</p>}
-      {expensesError && <p>{expensesError}</p>}
-
       {expenses.length === 0 && !expensesError && (
-        <p>
-          {categoryFilter
-            ? "Sem despesas nesta categoria."
-            : "Ainda não tens despesas."}
-        </p>
+        <div>
+          {categoryFilter ? (
+            <p>Sem despesas nesta categoria.</p>
+          ) : (
+            <>
+              <p>Ainda não tens despesas.</p>
+              <p>
+                Regista a primeira para começares a ver o resumo por categoria.
+              </p>
+              <button type="button" onClick={() => openModal(null)}>
+                Adicionar a primeira
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       <ul>
@@ -350,6 +382,16 @@ export default function Expenses() {
           </li>
         ))}
       </ul>
+
+      <div role="status">
+        {toast && (
+          <Toast
+            key={toast.id}
+            message={toast.message}
+            onDone={() => setToast(null)}
+          />
+        )}
+      </div>
     </div>
   );
 }
