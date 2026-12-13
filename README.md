@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) lists expenses with a category filter and a summary, and creates and edits expenses in a modal. Deleting expenses and managing categories in the client are still to do.
+Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) can list, filter, create, edit and delete expenses, show the summary, and create and delete categories. Loading/error/empty polish, search and styling are still to do (see Status).
 
 ## How to run
 
@@ -25,6 +25,33 @@ Current state: database and API done (categories, expenses and summary, Express 
 2. `cd client` and `npm install`
 3. `npm run dev` starts the Vite dev server at `http://localhost:5173`. In development, Vite proxies `/api` to the Express server on port 3000 (this avoids CORS in dev only).
 4. `npm run build` type-checks and builds the client.
+
+## Status
+
+### Done
+
+- Database: `schema.sql` (categories 1:N expenses, `NUMERIC(10,2)` for money, foreign key with `ON DELETE RESTRICT`) and `seed.sql`.
+- API: all endpoints below, with validation, parameterised queries and `{ "error": "..." }` responses (400, 404, 409).
+- Expenses: list (newest first), filter by category, create, edit (same modal) and delete with a confirmation dialog.
+- Categories: list, create and delete; a category with expenses is refused with a clear message (409).
+- Summary: total, number of expenses, and total and count per category, calculated in SQL (`GROUP BY`).
+- Validation on the client (on blur and on submit, message under each field) and on the API.
+- pt-PT formats: `12,50 €` and `dd/mm/aaaa`.
+
+## Decisions
+
+- **Money as text:** `NUMERIC` reaches the client as a string (`"12.50"`), so the types use `string` and the client only converts to `Number` to display. The client sends `amount` as a string too, to avoid float surprises.
+- **Dates as plain text:** a `pg` type parser keeps `DATE` as `"YYYY-MM-DD"` instead of a JS `Date`, which avoids timezone shifts.
+- **Summary in SQL:** `LEFT JOIN` so categories without expenses also show up with a total of 0.
+- **Deleting categories:** the foreign key uses `ON DELETE RESTRICT`, so the database itself refuses it and the API turns that into a 409.
+- **Errors:** the API answers in English; the client shows its own pt-PT messages and only logs the API message to the console.
+- **Client structure:** `fetch` lives in the pages and components (no separate data layer), validation lives in `utils/`, and modals use the native `<dialog>` element (Esc, focus trap and inert background come from the browser).
+- **Dev proxy:** Vite proxies `/api` to the server, so the client uses relative URLs and there is no CORS setup.
+
+## Open questions
+
+- The challenge's diagram has `description VARCHAR(120)`; the schema and the API use 50. Which one is expected?
+- The design shows a monthly summary ("Resumo de novembro 2026"); the summary currently covers all expenses.
 
 ## API
 
