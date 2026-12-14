@@ -234,9 +234,8 @@ export default function Expenses() {
     }
   }
 
-  function getCategoryName(categoryId: number) {
-    const category = categories.find((c) => c.id === categoryId);
-    return category ? category.name : "—";
+  function getCategory(categoryId: number) {
+    return categories.find((c) => c.id === categoryId);
   }
 
   if (loadingExpenses || loadingCategories || loadingSummary)
@@ -244,8 +243,58 @@ export default function Expenses() {
 
   const loadError = expensesError || categoriesError || summaryError;
 
+  const listExpenses = expenses.map((expense) => {
+    const category = getCategory(expense.category_id);
+    return (
+      <li
+        key={expense.id}
+        className="card grid grid-cols-2 items-center gap-2 sm:flex sm:gap-4"
+      >
+        <span className="font-medium sm:flex-1">{expense.description}</span>
+        <span className="justify-self-end sm:w-40">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-2 text-xs">
+            {category && (
+              <span
+                className="color-dot"
+                style={{ backgroundColor: category.color }}
+              />
+            )}
+            {category?.name ?? "—"}
+          </span>
+        </span>
+        <time
+          dateTime={expense.date}
+          className="text-slate-500 sm:order-first sm:w-28"
+        >
+          {formatDate(expense.date)}
+        </time>
+        <span className="text-right font-semibold tabular-nums sm:w-28">
+          {formatCurrency(expense.amount)}
+        </span>
+        <div className="col-span-2 flex justify-end gap-4 sm:w-32">
+          <button
+            type="button"
+            className="btn-link text-blue-600"
+            aria-label={`Editar ${expense.description}`}
+            onClick={() => openModal(expense)}
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            className="btn-link text-red-600"
+            aria-label={`Apagar ${expense.description}`}
+            onClick={() => setExpenseToDelete(expense)}
+          >
+            Apagar
+          </button>
+        </div>
+      </li>
+    );
+  });
+
   return (
-    <main>
+    <main className="page">
       {loadError && (
         <ErrorBanner
           message={loadError}
@@ -253,14 +302,22 @@ export default function Expenses() {
         />
       )}
 
-      <header>
-        <h1>As minhas despesas</h1>
+      <header className="flex flex-wrap items-center gap-2">
+        <h1 className="mr-auto text-xl font-semibold">As minhas despesas</h1>
 
-        <button type="button" onClick={() => openModal(null)}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => openModal(null)}
+        >
           <span aria-hidden="true">+</span> Nova despesa
         </button>
 
-        <button type="button" onClick={() => setShowCategories(true)}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => setShowCategories(true)}
+        >
           Categorias
         </button>
       </header>
@@ -316,21 +373,33 @@ export default function Expenses() {
       )}
 
       {summary && (
-        <section aria-label="Resumo">
-          <div>
-            <p>Total gasto</p>
-            <p>{formatCurrency(summary.total)}</p>
-            <p>
+        <section aria-label="Resumo" className="summary-grid">
+          <div className="card border-blue-600 bg-blue-50">
+            <p className="text-xs text-slate-500">Total gasto</p>
+            <p className="text-xl font-semibold tabular-nums">
+              {formatCurrency(summary.total)}
+            </p>
+            <p className="text-xs text-slate-500">
               {summary.count} {summary.count === 1 ? "despesa" : "despesas"}
             </p>
           </div>
 
           {summary.byCategory.map((category) => (
-            <div key={category.id}>
-              <p>{category.name}</p>
-              <p>{formatCurrency(category.total)}</p>
+            <div key={category.id} className="card">
+              <p className="flex items-center gap-2 text-xs text-slate-500">
+                <span
+                  className="color-dot"
+                  style={{ backgroundColor: category.color }}
+                />
+                {category.name}
+              </p>
+              <p className="text-base font-semibold tabular-nums">
+                {formatCurrency(category.total)}
+              </p>
               {Number(summary.total) > 0 && (
                 <progress
+                  className="mt-2 h-2 w-full"
+                  style={{ accentColor: category.color }}
                   aria-label={`Peso de ${category.name} no total`}
                   value={Number(category.total)}
                   max={Number(summary.total)}
@@ -341,44 +410,73 @@ export default function Expenses() {
         </section>
       )}
 
-      <section aria-label="Filtros">
-        <label htmlFor="expense-category-filter">Categoria</label>
-        <select
-          id="expense-category-filter"
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-        >
-          <option value="">Todas as categorias</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+      <section aria-label="Filtros" className="flex flex-col gap-4 sm:flex-row">
+        <div className="sm:w-64">
+          <label htmlFor="expense-category-filter" className="field-label">
+            Categoria
+          </label>
+          <select
+            id="expense-category-filter"
+            className="input-field"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+          >
+            <option value="">Todas as categorias</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <label htmlFor="expense-search">Pesquisar</label>
-        <input
-          id="expense-search"
-          type="search"
-          placeholder="Pesquisar descrição…"
-          maxLength={50}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="sm:flex-1">
+          <label htmlFor="expense-search" className="field-label">
+            Pesquisar
+          </label>
+          <input
+            id="expense-search"
+            type="search"
+            className="input-field"
+            placeholder="Pesquisar descrição…"
+            maxLength={50}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </section>
 
-      <section aria-label="Despesas">
+      <section aria-label="Despesas" className="flex flex-col gap-2">
+        {/* Column titles, only on desktop; same widths as the row cells. */}
+        <div
+          aria-hidden="true"
+          className="hidden px-4 text-xs font-medium text-slate-500 sm:flex sm:gap-4"
+        >
+          <span className="w-28">Data</span>
+          <span className="flex-1">Descrição</span>
+          <span className="w-40">Categoria</span>
+          <span className="w-28 text-right">Valor</span>
+          <span className="w-32 text-right">Ações</span>
+        </div>
+
         {expenses.length === 0 && !expensesError && (
-          <div>
+          <div className="card flex flex-col items-center gap-2 text-center">
             {categoryFilter || debouncedSearch ? (
-              <p>Sem despesas para estes filtros.</p>
+              <p className="text-slate-500">Sem despesas para estes filtros.</p>
             ) : (
               <>
-                <p>Ainda não tens despesas.</p>
-                <p>
-                  Regista a primeira para começares a ver o resumo por categoria.
+                <p className="text-base font-semibold">
+                  Ainda não tens despesas.
                 </p>
-                <button type="button" onClick={() => openModal(null)}>
+                <p className="text-slate-500">
+                  Regista a primeira para começares a ver o resumo por
+                  categoria.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary mt-2"
+                  onClick={() => openModal(null)}
+                >
                   Adicionar a primeira
                 </button>
               </>
@@ -386,40 +484,17 @@ export default function Expenses() {
           </div>
         )}
 
-        <ul>
-          {expenses.map((expense) => (
-            <li key={expense.id}>
-              <span>{expense.description}</span>
-              <span>{getCategoryName(expense.category_id)}</span>
-              <time dateTime={expense.date}>{formatDate(expense.date)}</time>
-              <span>{formatCurrency(expense.amount)}</span>
-              <button
-                type="button"
-                aria-label={`Editar ${expense.description}`}
-                onClick={() => openModal(expense)}
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                aria-label={`Apagar ${expense.description}`}
-                onClick={() => setExpenseToDelete(expense)}
-              >
-                Apagar
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ul className="flex flex-col gap-2">{listExpenses}</ul>
 
         {summary && (
-          <p role="status">
+          <p role="status" className="text-xs text-slate-500">
             A mostrar {expenses.length} de {summary.count}{" "}
             {summary.count === 1 ? "despesa" : "despesas"}
           </p>
         )}
       </section>
 
-      <div role="status">
+      <div role="status" className="fixed right-4 bottom-4">
         {toast && (
           <Toast
             key={toast.id}

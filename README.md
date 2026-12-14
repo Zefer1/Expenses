@@ -1,7 +1,7 @@
 # Expense Tracker
 
 Web application for tracking personal expenses by category.
-Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) can list, filter, create, edit and delete expenses, show the summary, and create and delete categories. It also has loading, error, empty and success states, and a search by description. Styling is still to do (see Status).
+Current state: database and API done (categories, expenses and summary, Express + TypeScript on PostgreSQL); client (React + Vite + TypeScript) can list, filter, create, edit and delete expenses, show the summary, and create and delete categories. It also has loading, error, empty and success states, a search by description, a responsive layout styled with Tailwind CSS, and an accessibility pass. The challenge is complete.
 
 ## How to run
 
@@ -38,6 +38,8 @@ Current state: database and API done (categories, expenses and summary, Express 
 - Validation on the client (on blur and on submit, message under each field) and on the API.
 - pt-PT formats: `12,50 €` and `dd/mm/aaaa`.
 - States: skeleton while loading, error banner with "Tentar novamente", empty state with "Adicionar a primeira", and a toast after saving or deleting.
+- Styling: Tailwind CSS v4, mobile-first, with the summary grid going from 2 to 3 to 6 columns at the `sm` and `lg` breakpoints.
+- Accessibility: `header` and `main` landmarks, a label on every field with `aria-invalid` and `aria-describedby` for errors, `role="alert"` and `role="status"` messages, and focus returned to the button that opened a modal when it closes.
 
 ## Decisions
 
@@ -48,6 +50,7 @@ Current state: database and API done (categories, expenses and summary, Express 
 - **Errors:** the API answers in English; the client shows its own pt-PT messages and only logs the API message to the console.
 - **Client structure:** `fetch` lives in the pages and components (no separate data layer), validation lives in `utils/`, and modals use the native `<dialog>` element (Esc, focus trap and inert background come from the browser).
 - **Extra: search by description:** chosen because it is cheap, the wireframe already has the field, and it keeps the filtering in SQL (`ILIKE`, parameterised) instead of in the client. The `%`, `_` and `\` typed by the user are escaped so they match themselves, and the client waits 300 ms after the last key before asking the server.
+- **Styling:** Tailwind CSS v4 with utility classes in the JSX and a few shared classes in `@layer components` (only for styles used in 2+ places). The category colour goes in `style` because it comes from the database, and Tailwind only generates classes it sees at build time.
 - **Dev proxy:** Vite proxies `/api` to the server, so the client uses relative URLs and there is no CORS setup.
 
 ## Open questions
@@ -123,6 +126,13 @@ GET: `/api/summary` - Total spent, number of expenses, and total and count per c
 - [MDN: input type date](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date)
 - [MDN: progress element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/progress)
 - [MDN: Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)
+- [MDN: ARIA live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions)
+
+### Tailwind CSS
+
+- [Tailwind CSS: installing with Vite](https://tailwindcss.com/docs/installation/using-vite)
+- [Tailwind CSS: adding custom styles](https://tailwindcss.com/docs/adding-custom-styles)
+- [Tailwind CSS: responsive design](https://tailwindcss.com/docs/responsive-design)
 
 ### npm
 

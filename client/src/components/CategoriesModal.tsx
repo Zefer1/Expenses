@@ -89,6 +89,7 @@ export default function CategoriesModal({
   return (
     <dialog
       ref={dialogRef}
+      className="card modal"
       aria-labelledby="categories-modal-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -98,24 +99,32 @@ export default function CategoriesModal({
         if (isBackdropClick(e)) onClose();
       }}
     >
-      <h2 id="categories-modal-title">Categorias</h2>
+      <h2 id="categories-modal-title" className="text-base font-semibold">
+        Categorias
+      </h2>
 
-      {categories.length === 0 && <p>Ainda não tens categorias.</p>}
+      {categories.length === 0 && (
+        <p className="mt-4 text-slate-500">Ainda não tens categorias.</p>
+      )}
 
-      <ul>
+      <ul className="mt-4 flex flex-col gap-2">
         {categories.map((category) => {
           const count = getExpenseCount(category.id);
           return (
-            <li key={category.id}>
-              <span>{category.color}</span>
-              <span>{category.name}</span>
+            <li key={category.id} className="flex items-center gap-2">
+              <span
+                className="color-dot"
+                style={{ backgroundColor: category.color }}
+              />
+              <span className="flex-1">{category.name}</span>
               {count !== undefined && (
-                <span>
+                <span className="text-xs text-slate-500">
                   {count} {count === 1 ? "despesa" : "despesas"}
                 </span>
               )}
               <button
                 type="button"
+                className="btn-link text-red-600"
                 aria-label={`Apagar ${category.name}`}
                 onClick={() => onDelete(category)}
               >
@@ -126,13 +135,20 @@ export default function CategoriesModal({
         })}
       </ul>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <h3>Nova categoria</h3>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-6"
+      >
+        <h3 className="text-base font-semibold">Nova categoria</h3>
 
         <div>
-          <label htmlFor="category-name">Nome</label>
+          <label className="field-label" htmlFor="category-name">
+            Nome
+          </label>
           <input
             id="category-name"
+            className="input-field"
             type="text"
             required
             placeholder="Ex.: Alimentação"
@@ -143,13 +159,20 @@ export default function CategoriesModal({
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "category-name-error" : undefined}
           />
-          {errors.name && <p id="category-name-error">{errors.name}</p>}
+          {errors.name && (
+            <p id="category-name-error" className="error-text">
+              {errors.name}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="category-color">Cor</label>
+          <label className="field-label" htmlFor="category-color">
+            Cor
+          </label>
           <input
             id="category-color"
+            className="input-field h-10"
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
@@ -157,17 +180,33 @@ export default function CategoriesModal({
             aria-invalid={!!errors.color}
             aria-describedby={errors.color ? "category-color-error" : undefined}
           />
-          {errors.color && <p id="category-color-error">{errors.color}</p>}
+          {errors.color && (
+            <p id="category-color-error" className="error-text">
+              {errors.color}
+            </p>
+          )}
         </div>
 
-        {submitError && <p role="alert">{submitError}</p>}
+        {submitError && (
+          <p role="alert" className="error-text">
+            {submitError}
+          </p>
+        )}
 
-        <button type="submit" disabled={saving}>
+        <button
+          type="submit"
+          className="btn btn-primary self-end"
+          disabled={saving}
+        >
           Criar categoria
         </button>
       </form>
 
-      <button type="button" onClick={onClose}>
+      <button
+        type="button"
+        className="btn btn-secondary mt-6 w-full"
+        onClick={onClose}
+      >
         Fechar
       </button>
     </dialog>
