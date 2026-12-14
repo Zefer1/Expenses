@@ -83,7 +83,7 @@ export default function ExpenseModal({
         onSaved();
       } else {
         const data = await response.json();
-        console.log(data.error); 
+        console.log(data.error);
         setSubmitError("Não foi possível guardar a despesa.");
       }
     } catch (error) {
@@ -99,6 +99,7 @@ export default function ExpenseModal({
   return (
     <dialog
       ref={dialogRef}
+      className="card modal"
       aria-labelledby="expense-modal-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -108,14 +109,17 @@ export default function ExpenseModal({
         if (isBackdropClick(e)) onClose();
       }}
     >
-      <form onSubmit={handleSubmit} noValidate>
-        <h2 id="expense-modal-title">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <h2 id="expense-modal-title" className="text-base font-semibold">
           {expense ? "Editar despesa" : "Nova despesa"}
         </h2>
 
         <div>
-          <label htmlFor="expense-description">Descrição</label>
+          <label className="field-label" htmlFor="expense-description">
+            Descrição
+          </label>
           <input
+            className="input-field"
             id="expense-description"
             type="text"
             required
@@ -125,46 +129,71 @@ export default function ExpenseModal({
             onChange={(e) => setDescription(e.target.value)}
             onBlur={() => validateField("description")}
             aria-invalid={!!errors.description}
-            aria-describedby={errors.description ? "description-error" : undefined}
+            aria-describedby={
+              errors.description ? "description-error" : undefined
+            }
           />
-          {errors.description && <p id="description-error">{errors.description}</p>}
+          {errors.description && (
+            <p id="description-error" className="error-text">
+              {errors.description}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="field-label" htmlFor="expense-amount">
+              Valor (€)
+            </label>
+            <input
+              className="input-field"
+              id="expense-amount"
+              type="text"
+              required
+              inputMode="decimal"
+              placeholder="0,00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              onBlur={() => validateField("amount")}
+              aria-invalid={!!errors.amount}
+              aria-describedby={errors.amount ? "amount-error" : undefined}
+            />
+            {errors.amount && (
+              <p id="amount-error" className="error-text">
+                {errors.amount}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="field-label" htmlFor="expense-date">
+              Data
+            </label>
+            <input
+              className="input-field"
+              id="expense-date"
+              type="date"
+              required
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              onBlur={() => validateField("date")}
+              aria-invalid={!!errors.date}
+              aria-describedby={errors.date ? "date-error" : undefined}
+            />
+            {errors.date && (
+              <p id="date-error" className="error-text">
+                {errors.date}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
-          <label htmlFor="expense-amount">Valor (€)</label>
-          <input
-            id="expense-amount"
-            type="text"
-            required
-            inputMode="decimal"
-            placeholder="0,00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            onBlur={() => validateField("amount")}
-            aria-invalid={!!errors.amount}
-            aria-describedby={errors.amount ? "amount-error" : undefined}
-          />
-          {errors.amount && <p id="amount-error">{errors.amount}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="expense-date">Data</label>
-          <input
-            id="expense-date"
-            type="date"
-            required
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            onBlur={() => validateField("date")}
-            aria-invalid={!!errors.date}
-            aria-describedby={errors.date ? "date-error" : undefined}
-          />
-          {errors.date && <p id="date-error">{errors.date}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="expense-category">Categoria</label>
+          <label className="field-label" htmlFor="expense-category">
+            Categoria
+          </label>
           <select
+            className="input-field"
             id="expense-category"
             required
             value={categoryId}
@@ -180,16 +209,24 @@ export default function ExpenseModal({
               </option>
             ))}
           </select>
-          {errors.categoryId && <p id="category-error">{errors.categoryId}</p>}
+          {errors.categoryId && (
+            <p id="category-error" className="error-text">
+              {errors.categoryId}
+            </p>
+          )}
         </div>
 
-        {submitError && <p role="alert">{submitError}</p>}
+        {submitError && (
+          <p role="alert" className="error-text">
+            {submitError}
+          </p>
+        )}
 
-        <div>
-          <button type="button" onClick={onClose}>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" disabled={saving}>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
             Guardar
           </button>
         </div>

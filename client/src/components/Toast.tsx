@@ -8,8 +8,6 @@ type ToastProps = {
 const TOAST_DURATION_MS = 3000;
 
 export default function Toast({ message, onDone }: ToastProps) {
-  // Keep the latest onDone in a ref: the page passes a new function on every
-  // render, and listing it as a dependency would restart the timer each time.
   const onDoneRef = useRef(onDone);
 
   useEffect(() => {
@@ -21,5 +19,9 @@ export default function Toast({ message, onDone }: ToastProps) {
     return () => clearTimeout(timer);
   }, []);
 
-  return <p>{message}</p>;
+  return (
+    <p className="rounded-lg bg-slate-900 px-4 py-2 text-white shadow-lg">
+      {message}
+    </p>
+  );
 }
