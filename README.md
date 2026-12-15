@@ -53,11 +53,6 @@ Current state: database and API done (categories, expenses and summary, Express 
 - **Styling:** Tailwind CSS v4 with utility classes in the JSX and a few shared classes in `@layer components` (only for styles used in 2+ places). The category colour goes in `style` because it comes from the database, and Tailwind only generates classes it sees at build time.
 - **Dev proxy:** Vite proxies `/api` to the server, so the client uses relative URLs and there is no CORS setup.
 
-## Open questions
-
-- The challenge's diagram has `description VARCHAR(120)`; the schema and the API use 50. Which one is expected?
-- The design shows a monthly summary ("Resumo de novembro 2026"); the summary currently covers all expenses.
-
 ## API
 
 All endpoints are under `/api`. Errors are returned as `{ "error": "..." }`.
